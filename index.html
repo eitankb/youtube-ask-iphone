@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ask ל-YouTube" />
+  <meta name="description" content="Ask עם Gemini ל-YouTube באייפון — סיכום אוטומטי ושיחה בעברית על כל סרטון ישירות מתפריט השיתוף." />
+  <title>Ask עם Gemini ל-YouTube</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button type="button" class="brand-btn" id="brandBtn" aria-label="חזרה למסך הראשי">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M11.5 2.5c.35 4.95 3.05 7.65 8 8-4.95.35-7.65 3.05-8 8-.35-4.95-3.05-7.65-8-8 4.95-.35 7.65-3.05 8-8zm6.75 13c.16 1.85 1.15 2.84 3 3-1.85.16-2.84 1.15-3 3-.16-1.85-1.15-2.84-3-3 1.85-.16 2.84-1.15 3-3z"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">שאל על הסרטון</span>
+          <span class="engine-pill" id="enginePill">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="engineLabel">טוען…</span>
+          </span>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="homeBtn" hidden aria-label="סרטון אחר" title="סרטון אחר">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="resetBtn" hidden aria-label="שיחה חדשה" title="שיחה חדשה">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0012 4a8 8 0 108 8h-2a6 6 0 11-1.76-4.24L13 11h7V4l-2.35 2.35z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="הגדרות" title="הגדרות" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 00.12-.64l-1.92-3.32a.5.5 0 00-.6-.22l-2.39.96a7.1 7.1 0 00-1.63-.94l-.36-2.54a.5.5 0 00-.49-.42h-3.84a.5.5 0 00-.49.42l-.36 2.54c-.58.23-1.12.55-1.63.94l-2.39-.96a.5.5 0 00-.6.22L2.71 8.84a.5.5 0 00.12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 00-.12.64l1.92 3.32a.5.5 0 00.6.22l2.39-.96c.5.39 1.05.71 1.63.94l.36 2.54a.5.5 0 00.49.42h3.84a.5.5 0 00.49-.42l.36-2.54c.58-.23 1.12-.55 1.63-.94l2.39.96a.5.5 0 00.6-.22l1.92-3.32a.5.5 0 00-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1112 8.4a3.6 3.6 0 010 7.2z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Video Context Strip -->
+    <section class="video-strip" id="videoStrip" hidden aria-label="פרטי הסרטון">
+      <div class="video-meta-row">
+        <img class="video-thumb" id="videoThumb" alt="" loading="lazy" />
+        <div class="video-info">
+          <h1 class="video-title" id="videoTitle">טוען פרטי סרטון…</h1>
+          <p class="video-channel" id="videoChannel"></p>
+        </div>
+        <div class="video-actions">
+          <button type="button" class="mini-btn" id="togglePlayerBtn" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+            <span id="togglePlayerLabel">נגן</span>
+          </button>
+          <a class="mini-btn" id="openYoutubeBtn" href="#" target="_blank" rel="noopener noreferrer" aria-label="פתח באפליקציית YouTube">
+            <span>YouTube ↗</span>
+          </a>
+        </div>
+      </div>
+      <div class="player-wrap" id="playerWrap" hidden>
+        <div class="player-aspect">
+          <div id="ytPlayerMount"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-scroll" id="mainScroll">
+      <!-- HOME VIEW (no active video) -->
+      <section class="view home-view" id="homeView">
+        <!-- First-time API Key Banner -->
+        <div class="card setup-card" id="homeSetupCard" hidden>
+          <div class="card-head">
+            <h2>חיבור מהיר ל־Gemini API (חינם)</h2>
+            <span class="pill">נדרש פעם אחת</span>
+          </div>
+          <p class="muted">
+            הדבק את מפתח ה־Gemini API שלך (אותו מפתח מהתוסף בכרום או מפתח חדש בחינם מ־Google AI Studio). המפתח נשמר <strong>אך ורק על האייפון שלך</strong>.
+          </p>
+          <a class="link-row" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">קבלת מפתח חינמי ב־Google AI Studio ↗</a>
+          <div class="field-row">
+            <input class="text-input" id="quickKeyInput" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="AIza... / AQ...." aria-label="מפתח Gemini API" />
+            <button type="button" class="btn-tonal" id="quickPasteKeyBtn">הדבק</button>
+          </div>
+          <button type="button" class="btn-primary full-width" id="quickSaveKeyBtn">שמור והתחל</button>
+          <p class="form-msg" id="quickKeyMsg" hidden></p>
+        </div>
+
+        <!-- Paste YouTube URL Card -->
+        <div class="card hero-card">
+          <h2>הדבק קישור ל־YouTube</h2>
+          <p class="muted">עובד עם סרטונים רגילים, Shorts, קישורי <code>youtu.be</code> או טקסט משותף מאפליקציית YouTube.</p>
+          <form class="url-form" id="urlForm">
+            <div class="field-row">
+              <input class="text-input" id="urlInput" type="url" inputmode="url" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/..." aria-label="קישור לסרטון YouTube" />
+              <button type="button" class="btn-tonal" id="pasteUrlBtn">הדבק</button>
+            </div>
+            <button type="submit" class="btn-primary full-width">פתח סרטון ושאל</button>
+          </form>
+          <p class="form-msg" id="urlError" hidden></p>
+        </div>
+
+        <!-- Share Sheet Shortcut Card -->
+        <div class="card shortcut-card">
+          <div class="card-head">
+            <h2>שיתוף ישיר מאפליקציית YouTube</h2>
+            <span class="pill accent">2 לחיצות</span>
+          </div>
+          <p class="muted">
+            מגדירים פעם אחת קיצור דרך (Apple Shortcut) באייפון. מרגע זה, בכל סרטון באפליקציית YouTube לוחצים <strong>שיתוף ← Ask על הסרטון</strong> והסיכום מתחיל אוטומטית.
+          </p>
+          <div class="btn-stack">
+            <button type="button" class="btn-primary full-width" id="copyBaseUrlBtn">העתקת כתובת האפליקציה לקיצור דרך</button>
+          </div>
+          <details class="manual-steps">
+            <summary>איך מגדירים את קיצור הדרך באייפון (3 פעולות בלבד)</summary>
+            <ol>
+              <li>באפליקציית <strong>קיצורים (Shortcuts)</strong> ← צור קיצור חדש בשם <strong>Ask על הסרטון</strong> והפעל בפרטים שלו <strong>הצג בגיליון השיתוף</strong> (קבל כתובות URL וטקסט).</li>
+              <li>הוסף 3 פעולות: <strong>קודד כתובת URL</strong> (על קלט הקיצור) ← <strong>URL</strong> עם <code>&lt;כתובת האפליקציה&gt;?u=[טקסט מקודד]&amp;auto=1</code> ← <strong>פתח כתובות URL</strong>.</li>
+              <li>פתח סרטון ב־<strong>YouTube</strong> ← <strong>שיתוף</strong> ← <strong>Ask על הסרטון</strong>. לחזרה מהירה ל־YouTube לחץ <strong>◀ YouTube</strong> בפינה העליונה.</li>
+            </ol>
+          </details>
+        </div>
+
+        <!-- Recent Videos -->
+        <div class="card history-card" id="historyCard" hidden>
+          <div class="card-head">
+            <h2>סרטונים אחרונים</h2>
+            <button type="button" class="text-btn" id="clearHistoryBtn">נקה הכל</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </section>
+
+      <!-- CHAT VIEW (active video) -->
+      <section class="view chat-view" id="chatView" hidden>
+        <!-- Inline API Key Prompt when user came straight from Share Sheet before setup -->
+        <div class="card setup-card" id="chatSetupCard" hidden>
+          <div class="card-head">
+            <h2>הגדרת מפתח Gemini API</h2>
+            <span class="pill">פעם אחת בלבד</span>
+          </div>
+          <p class="muted">הדבק את מפתח ה־Gemini API שלך ומיד נתחיל לסכם את הסרטון הזה אוטומטית.</p>
+          <a class="link-row" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">קבלת מפתח חינמי ב־Google AI Studio ↗</a>
+          <div class="field-row">
+            <input class="text-input" id="chatKeyInput" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="AIza... / AQ...." aria-label="מפתח Gemini API" />
+            <button type="button" class="btn-tonal" id="chatPasteKeyBtn">הדבק</button>
+          </div>
+          <button type="button" class="btn-primary full-width" id="chatSaveKeyBtn">שמור וסכם עכשיו</button>
+          <p class="form-msg" id="chatKeyMsg" hidden></p>
+        </div>
+
+        <!-- Welcome Presets -->
+        <div class="welcome-box" id="welcomeBox">
+          <p class="welcome-title">מה תרצה לדעת על הסרטון?</p>
+          <p class="welcome-sub" id="welcomeSub">Gemini צופה ישירות בווידאו (תמונה + שמע) ועונה בעברית עם חותמות זמן לחיצות.</p>
+          <div class="choices" id="presetChoices" aria-label="הצעות לשאלות"></div>
+        </div>
+
+        <!-- Conversation Log -->
+        <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="שיחה על הסרטון"></div>
+
+        <!-- Live Status / Error -->
+        <p class="status-bar" id="statusBar" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view settings-view" id="settingsView" hidden aria-label="הגדרות">
+        <div class="card">
+          <div class="card-head">
+            <h2>Gemini API ישיר (חינם)</h2>
+            <span class="pill" id="apiStatusPill">לא מוגדר</span>
+          </div>
+          <p class="muted">המפתח נשמר מקומית בדפדפן על האייפון בלבד ונשלח ישירות ל־Google Gemini API בלי שרת ביניים.</p>
+          <a class="link-row" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">קבלת מפתח חינמי ב־Google AI Studio ↗</a>
+          <div class="field-row">
+            <input class="text-input" id="settingsKeyInput" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="AIza... / AQ...." aria-label="מפתח Gemini API" />
+            <button type="button" class="btn-tonal" id="settingsPasteKeyBtn">הדבק</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="settingsSaveKeyBtn">שמירת מפתח</button>
+            <button type="button" class="btn-outline danger" id="settingsClearKeyBtn" hidden>הסרת מפתח</button>
+          </div>
+          <div class="field-row model-row" id="modelRow" hidden>
+            <select class="select-input" id="modelSelect" dir="ltr" aria-label="בחירת מודל Gemini"></select>
+            <button type="button" class="btn-tonal" id="refreshModelsBtn">רענן</button>
+          </div>
+          <p class="form-msg" id="settingsKeyMsg" hidden></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>התנהגות באייפון</h2>
+          </div>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="autoSummarizeCheck" checked />
+            <span>סכם אוטומטית כשנפתח סרטון מתפריט השיתוף</span>
+          </label>
+
+          <div class="setting-group">
+            <span class="setting-label">לחיצה על חותמת זמן <code>[02:15]</code></span>
+            <div class="seg-group" role="group" aria-label="פעולה בלחיצה על חותמת זמן">
+              <button type="button" class="seg-btn" data-ts-mode="embed" aria-pressed="true">בנגן כאן (ללא יציאה)</button>
+              <button type="button" class="seg-btn" data-ts-mode="youtube" aria-pressed="false">פתח באפליקציית YouTube</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <span class="setting-label">ערכת עיצוב</span>
+            <div class="seg-group" role="group" aria-label="ערכת עיצוב">
+              <button type="button" class="seg-btn" data-theme="auto" aria-pressed="true">אוטומטי</button>
+              <button type="button" class="seg-btn" data-theme="dark" aria-pressed="false">כהה</button>
+              <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">בהיר</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>התקנה למסך הבית ונתונים מקומיים</h2>
+          </div>
+          <p class="muted">אפשר גם להוסיף את האפליקציה למסך הבית של האייפון (ב־Safari: כפתור שיתוף ← <strong>הוסף למסך הבית</strong>).</p>
+          <div class="btn-stack">
+            <button type="button" class="btn-tonal full-width" id="settingsCopyUrlBtn">העתקת כתובת האפליקציה</button>
+            <button type="button" class="btn-outline danger full-width" id="settingsClearHistoryBtn">מחיקת היסטוריית שיחות שמורות</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary full-width" id="closeSettingsBtn">חזרה</button>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Composer (Chat View Only) -->
+    <footer class="composer-bar" id="composerBar" hidden>
+      <form class="composer-form" id="chatForm">
+        <textarea
+          id="chatInput"
+          rows="1"
+          maxlength="3000"
+          dir="rtl"
+          enterkeyhint="send"
+          aria-label="שאלה על הסרטון"
+          placeholder="שאל משהו על הסרטון…"
+        ></textarea>
+        <button type="submit" class="send-btn" id="sendBtn" aria-label="שליחת שאלה" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4l-7 7 1.41 1.41L11 7.83V20h2V7.83l4.59 4.58L19 11z"/></svg>
+        </button>
+      </form>
+      <p class="disclaimer" id="disclaimer">תשובות AI עשויות לכלול אי־דיוקים · לחץ על חותמת זמן לקפיצה בסרטון</p>
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="markdown.js"></script>
+  <script src="youtube.js"></script>
+  <script src="gemini.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
